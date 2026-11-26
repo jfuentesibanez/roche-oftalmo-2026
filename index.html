@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA en oftalmología · Taller práctico · Santiago de Compostela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fondo:#0f1215; --papel:#f7f6f2; --papel-suave:#b3b8bf; --linea:#343a40;
+  --acento:#6cb4ff; --acento-hondo:#0b41cd; --coral:#ff876b; --verde:#5fd39a;
+  --sans:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --stage:radial-gradient(ellipse 100% 125% at 100% 0%,#172638,#121a24 35%,var(--fondo) 75%);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { height:100%; }
+body { font-family:var(--sans); background:var(--fondo); color:var(--papel); overflow:hidden; user-select:none; -webkit-font-smoothing:antialiased; }
+
+/* ---------- Stage ---------- */
+.slide { position:absolute; inset:0; display:none; align-items:center; justify-content:center; padding:8vh 8vw 10vh; overflow:hidden; background:var(--stage); isolation:isolate; }
+.slide.on { display:flex; animation:stage-in .6s var(--ease) both; }
+.inner { max-width:1280px; width:100%; position:relative; z-index:2; }
+@keyframes stage-in { from { opacity:0; } to { opacity:1; } }
+@keyframes content-in { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+@keyframes slow-reveal { from { transform:scale(1.06); filter:brightness(.7); } to { transform:scale(1); filter:brightness(1); } }
+.on .inner > :not(.clips):not(.step) { animation:content-in .75s var(--ease) both; }
+.on .inner > :nth-child(2) { animation-delay:.08s; } .on .inner > :nth-child(3) { animation-delay:.16s; } .on .inner > :nth-child(4) { animation-delay:.22s; }
+
+.kicker,.num { font-family:var(--sans); font-size:clamp(12px,1vw,16px); letter-spacing:.17em; text-transform:uppercase; font-weight:650; color:var(--acento); margin-bottom:3.3vh; }
+.kicker::before { content:''; display:inline-block; width:2.4em; height:2px; background:currentColor; margin-right:1em; vertical-align:middle; }
+.gigante { font-size:clamp(42px,6.8vw,112px); font-weight:600; line-height:1.02; letter-spacing:-.05em; text-wrap:balance; }
+.statement { font-size:clamp(27px,3.45vw,56px); font-weight:500; line-height:1.16; letter-spacing:-.03em; text-wrap:pretty; }
+.gigante strong,.statement strong { color:var(--acento); font-weight:inherit; }
+.sub { font-size:clamp(16px,1.45vw,23px); line-height:1.5; color:var(--papel-suave); margin-top:3.8vh; max-width:1050px; }
+.sub strong { color:var(--papel); font-weight:600; }
+.src-line { font-family:var(--mono); font-size:clamp(11px,.9vw,13px); letter-spacing:.06em; text-transform:uppercase; color:var(--papel-suave); margin-top:3vh; }
+.redflag { font-size:clamp(16px,1.45vw,23px); color:var(--coral); margin-top:3vh; line-height:1.5; }
+
+.step { opacity:0; transform:translateY(22px); transition:opacity .55s var(--ease),transform .65s var(--ease); }
+.step.on { opacity:1; transform:none; }
+.step:not(.on) { visibility:hidden; }
+
+/* Lists */
+.lista { list-style:none; margin-top:2vh; }
+.lista li { position:relative; font-size:clamp(20px,2.4vw,34px); line-height:1.28; padding:1.6vh 0 1.6vh 5.2em; border-top:1px solid var(--linea); }
+.lista li:last-child { border-bottom:1px solid var(--linea); }
+.lista li strong { color:var(--acento); font-weight:inherit; }
+.lista .n { position:absolute; left:0; top:calc(1.6vh + .45em); width:9em; font-family:var(--mono); color:var(--acento); font-size:.55em; letter-spacing:.08em; line-height:1.3; }
+.lista.compact li { font-size:clamp(17px,2vw,27px); padding:1.25vh 0 1.25vh 5.2em; }
+.lista li .meta { display:block; font-size:.6em; color:var(--papel-suave); margin-top:.3em; }
+.lista li.hot { color:var(--coral); }
+.lista.compact .n { top:calc(1.25vh + .4em); }
+.lista .min { float:right; font-family:var(--mono); font-size:.55em; color:var(--papel-suave); margin-top:.4em; }
+
+/* Chapters */
+.chapter { background:var(--acento-hondo); color:#fff; }
+.chapter .kicker,.chapter strong { color:#fff; }
+.chapter .kicker::before { display:none; }
+.chapter .inner { border-top:2px solid #fff; padding-top:5vh; }
+.chapter .gigante { font-size:clamp(50px,8.2vw,138px); max-width:1100px; }
+.chapter .gigante strong { font-weight:400; }
+.chapter .sub { color:#d6e2ff; max-width:900px; }
+.chapter::after { content:attr(data-mark); position:absolute; right:5vw; bottom:-.14em; font-size:clamp(230px,31vw,540px); line-height:1; font-weight:700; letter-spacing:-.09em; color:rgba(255,255,255,.08); z-index:0; }
+
+/* Cover */
+.cover::before { content:''; position:absolute; inset:0; z-index:0; background:linear-gradient(90deg,rgba(2,4,8,.9) 0%,rgba(2,4,8,.65) 50%,rgba(2,4,8,0) 75%),url('img/cover.jpg') right center/cover #000; }
+.cover.on::before { animation:slow-reveal 9s var(--ease) both; }
+.cover .kicker { margin-bottom:7vh; }
+.cover .gigante { font-size:clamp(46px,6.7vw,108px); max-width:1180px; }
+.cover .presenter { margin-top:6vh; padding-top:2.2vh; border-top:1px solid rgba(255,255,255,.3); width:fit-content; min-width:320px; }
+.cover .presenter b { display:block; font-size:clamp(24px,2.4vw,38px); font-weight:600; letter-spacing:-.025em; }
+.cover .presenter span { color:#d8dde3; font-size:clamp(15px,1.3vw,20px); }
+.logo-roche { position:absolute; left:8vw; top:7vh; width:clamp(110px,11vw,170px); z-index:3; filter:invert(1) grayscale(1) brightness(2.2); mix-blend-mode:screen; }
+
+/* Impact */
+.impact .inner { max-width:1190px; text-align:center; }
+.impact .statement { font-size:clamp(30px,4.2vw,68px); line-height:1.17; }
+.impact .sub { margin-inline:auto; }
+.impact.claro { background:#ecebe5; color:#17191b; }
+.impact.claro .statement strong { color:#17191b; text-decoration:underline; text-decoration-color:var(--acento-hondo); text-decoration-thickness:.055em; text-underline-offset:.13em; }
+.impact.claro .sub { color:#4b4f55; }
+
+/* Photos */
+.slide.foto { padding:0; background:#000; }
+.slide.foto img { width:100%; height:100%; object-fit:cover; }
+.slide.foto.contain img { object-fit:contain; }
+.slide.foto.claro { background:#f7f7f5; }
+.slide.foto.on img { animation:photo-in 1.4s var(--ease) both; }
+@keyframes photo-in { from { transform:scale(1.035); } to { transform:scale(1); } }
+.slide.foto .cap { position:absolute; left:6vw; bottom:7vh; font-family:var(--mono); font-size:clamp(12px,1.1vw,16px); letter-spacing:.12em; text-transform:uppercase; color:var(--papel); background:rgba(15,18,21,.86); padding:.6em .9em; }
+.slide.foto.split { padding:0 6vw; background:#000; }
+.slide.foto.split .inner { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:5vw; align-items:center; max-width:1400px; }
+.slide.foto.split img { width:100%; height:auto; max-height:80vh; object-fit:contain; }
+
+/* Clippings */
+.clips { display:flex; flex-wrap:wrap; gap:3vh 2vw; justify-content:center; margin-top:3vh; }
+.clip { background:#fff; padding:8px 8px 10px; box-shadow:4px 6px 0 rgba(0,0,0,.35); max-width:min(44vw,540px); }
+.clip img { display:block; width:100%; height:auto; max-height:44vh; object-fit:contain; }
+.clip .src { font-family:var(--mono); font-size:11px; color:#555; margin-top:6px; letter-spacing:.06em; text-transform:uppercase; }
+.clip.big { max-width:min(62vw,820px); }
+.clip.r1 { rotate:-1.5deg; } .clip.r2 { rotate:1.2deg; }
+
+/* Proof / prediction beats */
+.proof-time .gigante { font-size:clamp(38px,5.2vw,86px); line-height:1.08; }
+.proof-human { font-size:clamp(27px,3.1vw,50px); line-height:1.2; color:var(--papel-suave); margin-top:4vh; letter-spacing:-.03em; }
+.proof-human strong { color:var(--papel); font-weight:500; }
+.proof-context { margin-top:4vh; padding-top:2vh; border-top:1px solid var(--linea); color:var(--papel-suave); font-size:clamp(13px,1.1vw,17px); line-height:1.55; max-width:1000px; }
+.prediction-punch { font-size:clamp(34px,3.8vw,62px); font-weight:600; line-height:1.06; letter-spacing:-.045em; margin-top:4vh; }
+.prediction-punch small { display:block; font-size:.55em; font-weight:500; color:var(--papel-suave); margin-top:1.2vh; letter-spacing:-.02em; }
+.quote { font-size:clamp(22px,2.6vw,40px); line-height:1.3; font-style:italic; margin-top:4vh; padding-left:1em; border-left:3px solid var(--acento); max-width:1000px; }
+.quote .who { display:block; font-style:normal; font-size:.5em; color:var(--papel-suave); margin-top:1.6vh; font-family:var(--mono); letter-spacing:.06em; text-transform:uppercase; }
+
+.dos { display:grid; grid-template-columns:1fr 1fr; gap:4vw; align-items:center; }
+.dos .clip { max-width:100%; }
+
+/* PICO */
+.capas { display:grid; grid-template-columns:repeat(4,1fr); gap:2vw; margin-top:5vh; }
+.capa { border-top:2px solid var(--acento); padding-top:2vh; }
+.capa h3 { font-family:var(--mono); color:var(--acento); font-size:clamp(14px,1.2vw,18px); letter-spacing:.12em; font-weight:600; margin-bottom:1.2vh; }
+.capa p { font-size:clamp(15px,1.4vw,21px); line-height:1.45; color:var(--papel); }
+
+/* Practice slides: one large numeral, one instruction, one prompt */
+.demo .inner { padding-left:22%; }
+.demo::before { content:attr(data-mark); position:absolute; left:6vw; top:50%; transform:translateY(-51%); color:var(--acento); font-weight:500; font-size:clamp(130px,17vw,290px); line-height:1; letter-spacing:-.09em; opacity:.95; }
+.demo .num { padding-bottom:2vh; border-bottom:1px solid #4a5058; }
+.demo .num .t { float:right; color:var(--papel-suave); letter-spacing:.1em; }
+.demo .statement { font-size:clamp(26px,3.1vw,50px); }
+.demo .sub { max-width:900px; margin-top:2.6vh; }
+.tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:2.4vh; }
+.tools span { font-family:var(--mono); font-size:clamp(11px,.95vw,14px); letter-spacing:.04em; padding:.35em .75em; border:1px solid #47505a; border-radius:99px; color:#d9dee4; }
+.prompt { position:relative; margin-top:2.8vh; background:#0a0d10; border:1px solid #2c333b; border-left:3px solid var(--acento); border-radius:6px; padding:1.6vh 7.5em 1.6vh 1.2vw; font-family:var(--mono); font-size:clamp(13px,1.18vw,19px); line-height:1.5; color:#dfe6ee; white-space:pre-wrap; max-width:980px; }
+.prompt::before { content:'PROMPT'; position:absolute; top:-.75em; left:1em; background:#0a0d10; padding:0 .5em; font-size:10px; letter-spacing:.18em; color:var(--acento); }
+.copy { position:absolute; top:8px; right:8px; font:600 11px var(--mono); letter-spacing:.08em; color:#9fb0c2; background:#151b21; border:1px solid #2f3842; border-radius:4px; padding:4px 9px; cursor:pointer; }
+.copy:hover { color:var(--acento); border-color:var(--acento); }
+.copy.ok { color:var(--verde); border-color:var(--verde); }
+.watch { margin-top:2.6vh; font-size:clamp(16px,1.45vw,23px); line-height:1.45; color:#ffd27a; max-width:960px; }
+.watch b { font-family:var(--mono); font-size:.62em; letter-spacing:.16em; color:#ffd27a; margin-right:.8em; font-weight:600; }
+
+/* CRT accent, inherited from the Ferrovial keynote */
+.crt-accent { --crt-color:#6cb4ff; --crt-stripe:#3a78cf; position:relative; display:inline-block; white-space:nowrap; padding-inline-end:.12em; margin-inline-end:-.12em; color:var(--crt-color); -webkit-text-fill-color:transparent; background:repeating-linear-gradient(0deg,var(--crt-color) 0px,var(--crt-color) 2px,var(--crt-stripe) 2px,var(--crt-stripe) 3px); -webkit-background-clip:text; background-clip:text; filter:drop-shadow(0 0 5px #6cb4ff25); }
+.crt-accent::before,.crt-accent::after { content:attr(data-text); position:absolute; inset:0; pointer-events:none; opacity:0; background:none; -webkit-text-fill-color:currentColor; }
+.crt-accent::before { color:#32f9f1; text-shadow:2px 0 #32f9f180; }
+.crt-accent::after { color:#ff3b9d; text-shadow:-2px 0 #ff3b9d80; }
+.crt-accent.crt-coral { --crt-color:#ff876b; --crt-stripe:#bd5946; }
+.chapter .crt-accent { --crt-color:#ffffff; --crt-stripe:#b9cbff; }
+.slide.on .crt-accent { animation:crt-signal 8.6s steps(1,end) .8s infinite,crt-scan 6.7s linear infinite; }
+.slide.on .crt-accent::before { animation:crt-tear-cyan 5.9s steps(1,end) .9s infinite; }
+.slide.on .crt-accent::after { animation:crt-tear-magenta 7.7s steps(1,end) 1.05s infinite; }
+@keyframes crt-scan { to { background-position:0 12px; } }
+@keyframes crt-signal { 0%,5.5%,19%,100% { transform:none; } 1% { transform:translateX(.012em) skewX(-2deg); filter:brightness(1.25); } 2.4% { transform:translateX(-.01em) skewX(1deg); filter:brightness(.8); } 3.5% { transform:none; filter:brightness(1.15); } 17.5% { transform:skewX(-1deg); filter:brightness(1.2); } }
+@keyframes crt-tear-cyan { 0%,7%,100% { opacity:0; transform:none; clip-path:inset(0); } 1% { opacity:.85; transform:translateX(-.045em); clip-path:inset(15% 0 62% 0); } 3% { opacity:.7; transform:translateX(.035em); clip-path:inset(63% 0 17% 0); } 5% { opacity:.5; transform:translateX(-.02em); clip-path:inset(38% 0 49% 0); } }
+@keyframes crt-tear-magenta { 0%,6%,100% { opacity:0; transform:none; clip-path:inset(0); } 1% { opacity:.8; transform:translateX(.045em); clip-path:inset(58% 0 18% 0); } 2.8% { opacity:.65; transform:translateX(-.03em); clip-path:inset(23% 0 62% 0); } 4.5% { opacity:.4; transform:translateX(.02em); clip-path:inset(76% 0 10% 0); } }
+html.motion-off .crt-accent { background:none; -webkit-text-fill-color:currentColor; filter:none; animation:none !important; }
+html.motion-off .crt-accent::before,html.motion-off .crt-accent::after { display:none; }
+@media (prefers-reduced-motion:reduce) { .crt-accent { background:none; -webkit-text-fill-color:currentColor; filter:none; } }
+
+/* Closing */
+.tis .inner { display:grid; grid-template-columns:1fr auto; gap:5vw; align-items:center; }
+.tis .masthead { width:min(560px,48vw); filter:invert(1); mix-blend-mode:screen; margin-bottom:3vh; }
+.tis .qr { width:clamp(150px,15vw,230px); background:#fff; padding:10px; border-radius:6px; }
+
+.slide.film { padding:0; background:#000; cursor:pointer; }
+.slide.film video { width:100%; height:100%; object-fit:contain; background:#000; }
+.slide.film .hint { position:absolute; left:50%; bottom:8vh; transform:translateX(-50%); font-family:var(--mono); font-size:13px; letter-spacing:.14em; color:#fff; background:rgba(15,18,21,.8); padding:.6em 1em; border-radius:4px; transition:opacity .4s; }
+.slide.film.playing .hint { opacity:0; }
+body.film-on .pie,body.film-on #pag { display:none; }
+.dl { display:inline-block; margin-top:2.2vh; font-family:var(--mono); font-size:clamp(12px,1vw,15px); letter-spacing:.06em; color:var(--acento); border:1px solid var(--acento); border-radius:4px; padding:.5em .9em; text-decoration:none; }
+.dl:hover { background:var(--acento); color:#0f1215; }
+/* Chrome */
+#barra { position:fixed; left:0; bottom:0; height:3px; background:var(--acento); width:0; transition:width .3s ease; z-index:9; }
+#pag { position:fixed; right:2vw; bottom:2vh; font-family:var(--mono); font-size:12px; color:var(--papel-suave); opacity:.7; z-index:9; }
+.pie { position:fixed; left:2vw; bottom:2vh; font-family:var(--mono); font-size:12px; color:var(--papel-suave); opacity:.5; z-index:9; }
+body.dark-chrome #pag,body.dark-chrome .pie { color:#4b4f55; }
+.blackout { display:none; position:fixed; inset:0; z-index:99; background:#000; }
+body.is-blackout .blackout { display:block; }
+dialog.nav { margin:auto; width:min(1000px,90vw); max-height:84vh; padding:28px; border:1px solid #555; border-radius:8px; background:#17191c; color:#f7f6f2; font-family:var(--sans); }
+dialog.nav::backdrop { background:#000b; backdrop-filter:blur(8px); }
+dialog.nav h2 { font-size:20px; margin-bottom:18px; font-weight:600; }
+dialog.nav .links { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+dialog.nav button { padding:14px; text-align:left; border:1px solid #3d4246; background:#22262a; color:#ddd; font:15px var(--sans); cursor:pointer; border-radius:4px; }
+dialog.nav button:hover { border-color:var(--acento); color:var(--acento); }
+dialog.nav p { margin-top:18px; font:13px var(--mono); color:#9aa; line-height:1.8; }
+
+@media (max-width:820px) {
+  .demo .inner { padding-left:0; } .demo::before { display:none; }
+  .capas { grid-template-columns:1fr 1fr; } .tis .inner,.dos,.slide.foto.split .inner { grid-template-columns:1fr; }
+}
+</style>
+<link rel="stylesheet" href="cinematics.css">
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="slide cover" data-chapter="Portada"><img class="logo-roche" src="img/roche.webp" alt="Roche"><div class="inner">
+  <div class="kicker">Santiago de Compostela · 1 de diciembre de 2026</div>
+  <div class="gigante">IA en oftalmología:<br><strong>manos a la <span class="crt-accent" data-text="obra" aria-hidden="true">obra</span>.</strong></div>
+  <div class="presenter"><b>Javier Fuentes</b><span>Taller práctico · N Company</span></div>
+</div></section>
+
+<!-- ============ INTRO ============ -->
+<section class="slide foto contain" data-chapter="Intro" data-title="Grigori Perelman"><img src="img/perelman.png" alt="Grigori Perelman en una parada de autobús de San Petersburgo"></section>
+
+<section class="slide foto contain claro" data-title="Los siete Problemas del Milenio"><img src="img/millennium.png" alt="Los siete Problemas del Milenio del Instituto Clay"></section>
+
+<section class="slide foto contain claro" data-title="Horizonte temporal METR"><img src="img/horizon-nov-2026.jpg" alt="Duración de las tareas que distintos modelos de IA completan el 80 % de las veces"></section>
+
+<section class="slide steps" data-chapter="Tres partes"><div class="inner">
+  <div class="kicker">Hoy</div>
+  <ul class="lista">
+    <li class="step"><span class="n">PARTE I</span>Investigación: de la pregunta al borrador.<span class="meta">Y al final, un agente que lo hace todo de una vez.</span></li>
+    <li class="step"><span class="n">PARTE II</span>Diagnóstico: un caso con un modelo de frontera.</li>
+    <li class="step"><span class="n">PARTE III</span>Ofimática, presentaciones y avatares.</li>
+  </ul>
+</div></section>
+
+<!-- ============ PARTE I · INVESTIGACIÓN ============ -->
+<section class="slide chapter" data-mark="I" data-chapter="Parte I · Investigación"><div class="inner">
+  <div class="kicker">Parte I · Investigación</div>
+  <div class="gigante">Hagamos<br><strong>un paper.</strong></div>
+  <div class="sub">Una pregunta, muchas herramientas. Ninguna lo hace todo bien: se recoge de varias y se consolida.</div>
+</div></section>
+
+<section class="slide steps research-tour" data-chapter="El recorrido de investigación" data-title="De la pregunta clínica al borrador">
+  <img class="research-photo" src="img/clinical-desk-tour.jpg" alt="Escena ilustrativa de una mesa de investigación clínica: un buscador de artículos, un artículo impreso, una carpeta de fuentes, un borrador en un portátil y una mano comprobando referencias">
+  <div class="research-shade" aria-hidden="true"></div>
+  <div class="research-intro">
+    <div class="research-intro-title"><div class="kicker">Investigación distribuida · el recorrido</div><h2>Una pregunta <strong>clínica.</strong></h2></div>
+    <p>De la pregunta al borrador. Cinco pasos; cada cifra, a su fuente.</p>
+  </div>
+  <div class="research-beat step" data-view="right" data-frame=".20 .37 1.65">
+    <div class="kicker">01 · Búsqueda general</div><h2>Empieza por<br><strong>la pregunta.</strong></h2>
+    <p>El primer mapa del tema.<br>Todavía no es una fuente para citar.</p>
+    <div class="research-tools">Google modo IA · Perplexity</div>
+  </div>
+  <div class="research-beat step" data-view="right" data-frame=".28 .79 2.1">
+    <div class="kicker">02 · Evidencia</div><h2>Vuelve al<br><strong>artículo original.</strong></h2>
+    <p>¿De dónde sale cada cifra?<br>¿Qué fuerza tiene la evidencia?</p>
+    <div class="research-tools">OpenEvidence · Consensus · Elicit<br>Claude con PubMed</div>
+  </div>
+  <div class="research-beat step" data-view="left" data-frame=".57 .67 2.7">
+    <div class="kicker">03 · Exploración y biblioteca</div><h2>Reúne fuentes<br><strong>que puedas auditar.</strong></h2>
+    <p>Sigue las citas.<br>Guarda los originales.</p>
+    <div class="research-tools">Litmaps · Zotero · NotebookLM</div>
+  </div>
+  <div class="research-beat step" data-view="left" data-frame=".80 .41 1.8">
+    <div class="kicker">04 · Consolidación y redacción</div><h2>De las fuentes<br><strong>al borrador.</strong></h2>
+    <p>Contrasta las cifras.<br>Redacta con referencias.</p>
+    <div class="research-tools">Deep Research<br>ChatGPT o Claude dentro de Word</div>
+  </div>
+  <div class="research-beat step" data-view="left" data-frame=".85 .78 2.6">
+    <div class="kicker">05 · Verificación</div><h2>Cada cita existe.<br><strong>Y dice lo que afirmas.</strong></h2>
+    <p>Comprueba el DOI,<br>el dato y la página.</p>
+    <div class="research-tools">La comprobación final es tuya.</div>
+  </div>
+  <div class="research-beat step" data-view="wide">
+    <div class="kicker">El recorrido completo</div><h2>Cinco pasos.<br><strong>Tu criterio.</strong></h2>
+    <p>Ninguna herramienta lo hace todo bien.<br>Recoge, contrasta y comprueba.</p>
+  </div>
+  <div class="research-progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</section>
+
+<section class="slide"><div class="inner">
+  <div class="kicker">La pregunta de investigación</div>
+  <div class="statement">En DMAE neovascular tratada con <strong>faricimab</strong>, ¿cuántos pacientes llegan a intervalos de 16 semanas y qué los distingue?</div>
+  <div class="capas">
+    <div class="capa"><h3>P · POBLACIÓN</h3><p>DMAE neovascular sin tratamiento previo.</p></div>
+    <div class="capa"><h3>I · INTERVENCIÓN</h3><p>Faricimab con intervalos de hasta 16 semanas.</p></div>
+    <div class="capa"><h3>C · COMPARADOR</h3><p>Aflibercept cada 8 semanas.</p></div>
+    <div class="capa"><h3>O · RESULTADO</h3><p>Agudeza visual y pacientes en 16 semanas a 1, 2 y 4 años; perfil del buen respondedor.</p></div>
+  </div>
+</div></section>
+
+<section class="slide demo steps" data-mark="1"><div class="inner">
+  <div class="num">Parte I · Búsqueda general<span class="t">PASO 01</span></div>
+  <div class="statement">Lanza la misma pregunta, <strong>con las mismas palabras</strong>, a dos buscadores.</div>
+  <div class="tools"><span>Google · modo IA</span><span>Perplexity</span><span>ChatGPT · búsqueda</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>En pacientes con degeneración macular asociada a la edad neovascular sin tratamiento previo, ¿qué proporción alcanza intervalos de 16 semanas con faricimab, frente a aflibercept, y cómo evoluciona su agudeza visual a 1, 2 y 4 años? ¿Qué características tienen los pacientes que más extienden el intervalo? Cita las fuentes.</div>
+  <div class="watch step"><b>FÍJATE</b>¿Dan la misma cifra de pacientes en 16 semanas? Apunta las dos. Sirven para el mapa, no para citar.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="2"><div class="inner">
+  <div class="num">Parte I · Evidencia<span class="t">PASO 02</span></div>
+  <div class="statement">La misma pregunta, a herramientas que <strong>solo responden con artículos</strong>.</div>
+  <div class="tools"><span>OpenEvidence</span><span>Consensus</span><span>Elicit</span><span>Claude + conector PubMed</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>[Pega la pregunta anterior] Gradúa la fuerza de la evidencia de cada afirmación, distingue ensayo aleatorizado, análisis exploratorio y extensión de seguimiento, y enlaza cada cifra a su artículo.</div>
+  <div class="watch step"><b>FÍJATE</b>Las herramientas de evidencia matizan. ¿Cuál es más prudente? Deja Elicit trabajando en modo profundo: lo recogemos luego.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="3"><div class="inner">
+  <div class="num">Parte I · Exploración<span class="t">PASO 03</span></div>
+  <div class="statement">Parte de un artículo semilla y <strong>sigue la red de citas</strong>.</div>
+  <div class="tools"><span>Litmaps</span><span>Zotero</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Heier JS, et al. Efficacy, durability, and safety of intravitreal faricimab up to every 16 weeks for neovascular age-related macular degeneration (TENAYA and LUCERNE). Lancet. 2022. DOI: 10.1016/S0140-6736(22)00010-1</div>
+  <div class="watch step"><b>FÍJATE</b>A la derecha, lo más reciente; arriba, lo más citado. ¿Aparecen los documentos de Roche? Lo que te convenza, a Zotero.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="4"><div class="inner">
+  <div class="num">Parte I · Biblioteca<span class="t">PASO 03</span></div>
+  <div class="statement">Sube tus documentos. Pide una tabla <strong>que puedas auditar</strong>.</div>
+  <div class="tools"><span>NotebookLM</span><span>Claude · Proyecto</span><span>ChatGPT · Proyecto</span><span>Copilot</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Usa solo los documentos cargados. Construye una tabla con: estudio, diseño, n, población, brazos, cambio de agudeza visual (letras ETDRS), grosor central, % de pacientes en 12 y 16 semanas, y la página o diapositiva exacta de cada dato. Si un dato no aparece, escribe «no consta». Después, dime en qué se contradicen los documentos.</div>
+  <div class="watch step"><b>FÍJATE</b>Elige dos cifras al azar y búscalas tú en el PDF. Si no están donde dice, no está bien.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="5"><div class="inner">
+  <div class="num">Parte I · Consolidación<span class="t">PASO 04</span></div>
+  <div class="statement">Junta todo lo recopilado.<br><strong>Que lo consolide por ti.</strong></div>
+  <div class="tools"><span>NotebookLM</span><span>ChatGPT · investigación avanzada</span><span>Gemini · Deep Research</span><span>Claude · Research</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Te adjunto todo lo que he recopilado sobre esta pregunta: [pregunta]. Las respuestas de los buscadores, los informes de Consensus y Elicit, y mis documentos. Consolídalo en un informe integrado. Contrasta las cifras que no coinciden entre fuentes, di cuál es la fuente primaria de cada una y señala qué afirmaciones no tienen respaldo en un artículo.</div>
+  <div class="watch step"><b>FÍJATE</b>NotebookLM se queda dentro de tus fuentes y enlaza cada frase. Deep Research sale a buscar más: tarda más y hay que revisar más.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="6"><div class="inner">
+  <div class="num">Parte I · Redacción<span class="t">PASO 04</span></div>
+  <div class="statement">Redacta donde escribes:<br><strong>la IA dentro de Word.</strong></div>
+  <div class="tools"><span>ChatGPT en Word</span><span>Claude en Word</span><span>Copilot en Word</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Con los documentos adjuntos, redacta el borrador de una revisión narrativa para Archivos de la Sociedad Española de Oftalmología, siguiendo sus normas para autores: resumen, puntos clave, tabla de evidencia, referencias con DOI y declaración de uso de IA. Deja entre corchetes lo que solo pueden rellenar los autores.</div>
+  <div class="watch step"><b>FÍJATE</b>Escribe sobre el documento para que lo coedites. Es un borrador, no un artículo.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="7"><div class="inner">
+  <div class="num">Parte I · Verificación<span class="t">PASO 05</span></div>
+  <div class="statement">Cada cita existe<br><strong>y dice lo que afirmas.</strong></div>
+  <div class="tools"><span>Claude + conector PubMed</span><span>Scite</span><span>Zotero</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Revisa este borrador referencia por referencia. Para cada una: comprueba que el DOI existe, que la cifra citada aparece en el artículo y en qué página, y dame una tabla con: afirmación, referencia, ¿lo dice?, página. Marca en rojo lo que no puedas comprobar.</div>
+  <div class="watch step"><b>FÍJATE</b>El cuello de botella ya no es producir. Es comprobar. Este paso es tuyo.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="8"><div class="inner">
+  <div class="num">Parte I · Datos de pacientes<span class="t">DATOS</span></div>
+  <div class="statement">El dato no sale del hospital.<br><strong>Sale solo la estructura.</strong></div>
+  <div class="tools"><span>Claude · artefactos</span><span>ChatGPT · Canvas</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Te paso solo las cabeceras de mi Excel: NHC, nombre, fecha_nacimiento, ojo, diagnostico, fecha_diagnostico, AV_basal_letras, GCS_basal_um, n_inyecciones, intervalo_actual_sem, fecha_ultima_visita, AV_ultima_letras, GCS_ultimo_um, liquido_ultima. Prográmame un único fichero HTML que funcione sin conexión, lea el Excel en el navegador, sustituya los identificadores por códigos, convierta las fechas en días desde el diagnóstico y genere aparte una clave de reversión.</div>
+  <div class="watch step"><b>FÍJATE</b>Claude solo ha visto las cabeceras. El Excel real lo abres tú, en tu ordenador, sin conexión.</div>
+  <a class="dl step" href="data/pacientes-ficticios-retina.xlsx" download="pacientes-ficticios-retina.xlsx">↓ Descargar Excel de ejemplo · 200 pacientes ficticios</a>
+</div></section>
+
+<section class="slide demo steps" data-mark="9"><div class="inner">
+  <div class="num">Parte I · Análisis<span class="t">DATOS</span></div>
+  <div class="statement">Pide el código, <strong>no el resultado</strong>.</div>
+  <div class="tools"><span>Claude</span><span>ChatGPT</span><span>R / Python</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Genera un dataset sintético de 200 pacientes en tratamiento intravítreo con las columnas anonimizadas del paso anterior. Después escribe el código en R para: el cambio medio de agudeza visual y de grosor central con IC 95 %, por diagnóstico; la proporción de ojos en intervalos de 12 y 16 semanas; y un gráfico del cambio de visión frente al número de inyecciones. Comenta cada línea para que lo entienda un clínico.</div>
+  <div class="watch step"><b>FÍJATE</b>Mismo código, mismo dato, mismo resultado. Eso se puede declarar en el artículo.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="10"><div class="inner">
+  <div class="num">Parte I · Skills<span class="t">MÉTODO</span></div>
+  <div class="statement">Lo que explicas una vez,<br><strong>no lo repitas.</strong></div>
+  <div class="tools"><span>Claude · Skills</span><span>ChatGPT · GPTs</span><span>Copilot · agentes</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Quiero crear una skill. Te voy a explicar cómo leo yo un ensayo de retina: qué miro primero, qué me hace desconfiar y cómo resumo para mi servicio. Hazme las preguntas que necesites, una a una. Al final, redáctalo como instrucciones reutilizables y guárdalo como skill.</div>
+  <div class="watch step"><b>FÍJATE</b>Una skill es un prompt largo que no quieres repetir. El agente que viene ahora la puede usar.</div>
+</div></section>
+
+<section class="slide workflow-recap" data-scene-state="0" data-chapter="De los pasos al agente"><div class="inner">
+  <div class="kicker">El mismo trabajo · otra forma de hacerlo</div>
+  <div class="workflow-heading" aria-live="polite">
+    <h2>Todo esto, paso a paso, nos ha llevado<br>la primera parte de la sesión.</h2>
+    <h2 aria-hidden="true">Ahora, <strong>en una sola instrucción.</strong></h2>
+  </div>
+  <div class="workflow-stage">
+    <svg class="workflow-wires" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M100 168 Q100 220 500 220 M285 64 Q285 220 500 220 M500 32 V220 M715 64 Q715 220 500 220 M900 168 Q900 220 500 220"/>
+      <path class="travel" pathLength="100" d="M100 168 Q100 220 500 220"/>
+      <path class="travel" pathLength="100" d="M285 64 Q285 220 500 220"/>
+      <path class="travel" pathLength="100" d="M500 32 V220"/>
+      <path class="travel" pathLength="100" d="M715 64 Q715 220 500 220"/>
+      <path class="travel" pathLength="100" d="M900 168 Q900 220 500 220"/>
+    </svg>
+    <div class="workflow-node" style="--x:10%;--y:42%"><span class="node-dot">01</span><b>Búsqueda general</b><small>Google modo IA · Perplexity</small></div>
+    <div class="workflow-node" style="--x:28.5%;--y:16%"><span class="node-dot">02</span><b>Evidencia</b><small>OpenEvidence · Consensus · Elicit</small></div>
+    <div class="workflow-node" style="--x:50%;--y:8%"><span class="node-dot">03</span><b>Exploración<br>y biblioteca</b><small>Litmaps · Zotero · NotebookLM</small></div>
+    <div class="workflow-node" style="--x:71.5%;--y:16%"><span class="node-dot">04</span><b>Consolidación<br>y redacción</b><small>Deep Research · Word</small></div>
+    <div class="workflow-node" style="--x:90%;--y:42%"><span class="node-dot">05</span><b>Verificación</b><small>Cada cita existe y dice lo que afirmas</small></div>
+    <div class="workflow-hub" aria-hidden="true"><span>BORRADOR DE REVISIÓN</span><b>Evidencia reunida.<br>Lista para comprobar.</b><small>Una carpeta · Una instrucción · Un agente</small></div>
+    <div class="human-check" aria-hidden="true"><b>¿Lo firmarías?</b><span>El agente lo prepara. Tú lo compruebas.</span></div>
+  </div>
+</div></section>
+
+<section class="slide demo steps" data-mark="A" data-chapter="Parte I · El agente"><div class="inner">
+  <div class="num">Parte I · Final · agente<span class="t">DEMO</span></div>
+  <div class="statement">Una carpeta y una instrucción.<br><strong>El agente hace el resto.</strong></div>
+  <div class="tools"><span>Claude Cowork</span><span>ChatGPT · agente</span><span>Copilot Cowork</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>En la carpeta «Taller Santiago» están los documentos de Roche y mi skill de lectura de ensayos. Responde a esta pregunta de investigación: [pregunta]. 1) Busca evidencia en PubMed y ClinicalTrials.gov. 2) Lee los PDF de la carpeta. 3) Construye la tabla de evidencia con página. 4) Redacta en Word el borrador de revisión narrativa. 5) Verifica cada referencia y dame la lista de lo que no has podido comprobar. Pregúntame antes de enviar o publicar nada.</div>
+  <div class="watch step"><b>FÍJATE</b>Déjalo trabajar mientras seguimos. Al volver: ¿qué ha construido? ¿Qué comprobarías antes de firmarlo?</div>
+</div></section>
+
+<!-- ============ PARTE II · DIAGNÓSTICO ============ -->
+<section class="slide chapter" data-mark="II" data-chapter="Parte II · Diagnóstico"><div class="inner">
+  <div class="kicker">Parte II · Diagnóstico</div>
+  <div class="gigante">Un caso.<br><strong>Un modelo de frontera.</strong></div>
+  <div class="sub">Caso ficticio. Ningún dato real de paciente. Usa el modelo más potente que tengas, con razonamiento al máximo.</div>
+</div></section>
+
+<section class="slide steps"><div class="inner">
+  <div class="kicker">Caso clínico · ficticio · por fases</div>
+  <ul class="lista compact">
+    <li class="step"><span class="n">FASE 1<br>CONSULTA</span>Mujer de 79 años. Desde hace tres semanas ve las líneas torcidas con el ojo derecho y una mancha central al leer.</li>
+    <li class="step"><span class="n">FASE 2<br>EXPLORACIÓN</span>AV OD 58 letras ETDRS; OI 80. Amsler alterado en OD. Drusas blandas bilaterales y una pequeña hemorragia yuxtafoveal en OD.</li>
+    <li class="step"><span class="n">FASE 3<br>OCT</span>Líquido subretiniano e intrarretiniano. Desprendimiento del epitelio pigmentario fibrovascular. Grosor central de 445 µm.</li>
+    <li class="step"><span class="n">FASE 4<br>OCT-A · ICG</span>Neovascularización macular tipo 1 activa. Sin pólipos en la angiografía con verde de indocianina.</li>
+  </ul>
+</div></section>
+
+<section class="slide demo steps" data-mark="1"><div class="inner">
+  <div class="num">Parte II · Razonamiento por fases<span class="t">CASO</span></div>
+  <div class="statement">Que razone como en la sesión de retina:<br><strong>una fase cada vez.</strong></div>
+  <div class="tools"><span>ChatGPT · razonamiento máximo</span><span>Claude · razonamiento extendido</span><span>Gemini · Deep Think</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Eres retinólogo en la sesión clínica de retina de tu servicio. Te voy a dar un caso por fases. En cada fase dame: diagnóstico diferencial con probabilidad aproximada, la siguiente prueba que pedirías y por qué, y qué dato te haría cambiar de opinión. No avances hasta que te dé la siguiente fase. Fase 1: mujer de 79 años que desde hace tres semanas ve las líneas torcidas con el ojo derecho y una mancha central al leer.</div>
+  <div class="watch step"><b>FÍJATE</b>¿En qué fase acierta? ¿Pide la OCT antes que nada? ¿Descarta la vasculopatía coroidea polipoidea?</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="2"><div class="inner">
+  <div class="num">Parte II · Decisión terapéutica<span class="t">CASO</span></div>
+  <div class="statement">Diagnóstico confirmado.<br><strong>Ahora, con evidencia.</strong></div>
+  <div class="tools"><span>El mismo modelo</span><span>OpenEvidence</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Con el diagnóstico confirmado, ¿qué opciones de tratamiento tiene esta paciente? Para cada una: el ensayo pivotal, la ganancia de agudeza visual, el intervalo entre inyecciones, la seguridad relevante y lo que dicen las guías de EURETINA y de la SERV. Separa lo que sabes con certeza de lo que no, y dime qué datos de la paciente cambiarían la recomendación.</div>
+  <div class="watch step"><b>FÍJATE</b>Contrasta sus cifras con la tabla que hicimos en la Parte I. ¿Coinciden?</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="3"><div class="inner">
+  <div class="num">Parte II · Segunda opinión<span class="t">CASO</span></div>
+  <div class="statement">Pasa la respuesta de un modelo a otro.<br><strong>Busca dónde discrepan.</strong></div>
+  <div class="tools"><span>ChatGPT ⇄ Claude ⇄ Gemini</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Este es el razonamiento de otro especialista sobre el mismo caso: [pega la respuesta del otro modelo]. ¿En qué discrepas y por qué? ¿Qué ha pasado por alto? ¿Qué le preguntarías antes de aceptar su recomendación?</div>
+  <div class="watch step"><b>FÍJATE</b>Donde dos modelos discrepan, está tu trabajo.</div>
+</div></section>
+
+<section class="slide impact claro"><div class="inner">
+  <div class="statement">El modelo no firma el informe.<br><strong>Tú sí.</strong></div>
+  <div class="sub">Brillante y poco fiable, en el mismo minuto. Por eso el caso va por fases y la segunda opinión es otro modelo.</div>
+</div></section>
+
+<!-- ============ PARTE III · OFIMÁTICA ============ -->
+<section class="slide chapter" data-mark="III" data-chapter="Parte III · Ofimática y avatares"><div class="inner">
+  <div class="kicker">Parte III · Ofimática</div>
+  <div class="gigante">Documentos, diapositivas<br><strong>y un avatar.</strong></div>
+  <div class="sub">La IA dentro de las herramientas que ya usas cada día.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="1"><div class="inner">
+  <div class="num">Parte III · Excel<span class="t">OFIMÁTICA</span></div>
+  <div class="statement">Tu hoja de cálculo,<br><strong>en lenguaje natural.</strong></div>
+  <div class="tools"><span>Claude en Excel</span><span>Copilot en Excel</span><span>ChatGPT en Excel</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>En esta hoja de pacientes anonimizados: añade una columna con la edad al diagnóstico y otra con el cambio de agudeza visual, crea una tabla dinámica por diagnóstico e intervalo actual, y un gráfico listo para la sesión del servicio. Explícame cada fórmula y dime qué filas tienen valores imposibles.</div>
+  <div class="watch step"><b>FÍJATE</b>Hay seis valores imposibles escondidos. ¿Los encuentra? Pide que te explique las fórmulas: si no las entiendes, no las uses.</div>
+  <a class="dl step" href="data/pacientes-ficticios-retina.xlsx" download="pacientes-ficticios-retina.xlsx">↓ Descargar Excel de ejemplo · 200 pacientes ficticios</a>
+</div></section>
+
+<section class="slide demo steps" data-mark="2"><div class="inner">
+  <div class="num">Parte III · Presentaciones<span class="t">OFIMÁTICA</span></div>
+  <div class="statement">Del póster del congreso<br><strong>a la sesión clínica.</strong></div>
+  <div class="tools"><span>Gamma</span><span>Claude · PowerPoint</span><span>Copilot en PowerPoint</span><span>Napkin · infografía</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Convierte este póster en una presentación de 6 diapositivas para la sesión del servicio: una idea por diapositiva, una figura en cada una, mensajes que no exageren el dato y notas del orador. Añade al final una versión de 150 palabras para pacientes y familias, en castellano y en gallego. Exporta a PowerPoint.</div>
+  <div class="watch step"><b>FÍJATE</b>¿Promete más de lo que dice el dato? Secar la retina no es lo mismo que ganar visión.</div>
+</div></section>
+
+<section class="slide demo steps" data-mark="3" data-chapter="Parte III · HeyGen"><div class="inner">
+  <div class="num">Parte III · Avatares · HeyGen<span class="t">VÍDEO</span></div>
+  <div class="statement">Un vídeo mío para vosotros.<br><strong>Que yo no he grabado.</strong></div>
+  <div class="tools"><span>Claude + conector HeyGen</span><span>HeyGen</span></div>
+  <div class="prompt step"><button class="copy" type="button">COPIAR</button>Con el conector de HeyGen, crea un vídeo de unos 40 segundos con el avatar de Javier Fuentes. Que salude a los oftalmólogos reunidos en Santiago de Compostela y les cuente el dato que te parezca más relevante de uno de los documentos de Roche, citando el estudio. Tono cercano, en castellano. Antes de generarlo, enséñame el guion para aprobarlo.</div>
+  <div class="watch step"><b>FÍJATE</b>¿El dato es correcto? ¿Lo diría yo así? Un avatar habla en tu nombre: revisa el guion como si lo firmaras.</div>
+</div></section>
+
+<section class="slide impact"><div class="inner">
+  <div class="statement">Nadie grabó ese vídeo.<br><strong>Y sonaba a mí.</strong></div>
+  <div class="sub">Si un vídeo puede hablar en mi nombre, verifica la fuente antes de creerlo. Y la identidad antes de actuar.</div>
+</div></section>
+
+
+<!-- ============ PARA LLEVAR ============ -->
+<section class="slide chapter" data-mark="" data-chapter="Reglas de oro"><div class="inner">
+  <div class="kicker">Para llevar</div>
+  <div class="gigante">Reglas de <strong>oro.</strong></div>
+</div></section>
+
+<section class="slide steps"><div class="inner">
+  <div class="kicker">Cuatro reglas</div>
+  <ul class="lista">
+    <li class="step"><span class="n">01</span>Ningún dato identificable en una herramienta que tu centro no haya aprobado.</li>
+    <li class="step"><span class="n">02</span>Cada cifra, a su fuente. Con página.</li>
+    <li class="step"><span class="n">03</span>Usa el modelo más potente que tengas.</li>
+    <li class="step"><span class="n">04</span>Declara el uso de IA. <strong>Y firma tú.</strong></li>
+  </ul>
+</div></section>
+
+<section class="slide impact"><div class="inner">
+  <div class="kicker" style="justify-content:center">El lunes</div>
+  <div class="statement">Elige una tarea que hagas cada semana.<br><strong>Hazla una vez con IA. Y compara.</strong></div>
+</div></section>
+
+<!-- ============ CIERRE ============ -->
+<section class="slide material-scene sand-scene" data-chapter="Cierre" data-title="Arena"><img class="material-still" src="img/sand-cinematic.jpg" alt="Un grano de cuarzo entre la arena, iluminado en ámbar"></section>
+<section class="slide material-scene silicon-scene" data-title="Silicio">
+  <img class="material-still" src="img/silicon-cinematic.jpg" alt="Un acelerador de IA con un chip de silicio iluminado en azul">
+  <div class="material-transition" aria-hidden="true" hidden>
+    <img class="transition-chip" src="img/silicon-cinematic.jpg" alt="">
+    <img class="transition-macro" src="img/silicon-macro.jpg" alt="">
+    <img class="transition-sand" src="img/sand-cinematic.jpg" alt="">
+  </div>
+</section>
+
+<section class="slide impact steps"><div class="inner">
+  <div class="statement">De la arena salió el silicio.<br>Del silicio, una demostración de Riemann.</div>
+  <div class="statement step" style="margin-top:4vh"><strong>Lo que hagamos con ella es cosa nuestra.</strong></div>
+</div></section>
+
+<section class="slide tis"><div class="inner">
+  <div>
+    <img class="masthead" src="img/sentinel-title.png" alt="The Independent Sentinel">
+    <div class="statement">No se puede vislumbrar el futuro<br><strong>sin entender el pasado.</strong></div>
+    <div class="sub">Historia, filosofía y todo lo que está pasando en la IA, desde 2019.<br><strong>theindependentsentinel.substack.com</strong> · javier@ncompany.es</div>
+  </div>
+  <img class="qr" src="img/sentinel-qr.png" alt="Código QR de The Independent Sentinel">
+</div></section>
+
+<section class="slide impact"><div class="inner">
+  <div class="gigante"><span class="crt-accent" data-text="Gracias" aria-hidden="true">Gracias</span>.</div>
+  <div class="sub">Javier Fuentes · N Company</div>
+</div></section>
+
+<div id="barra"></div><div id="pag"></div><div class="pie">Roche · Santiago de Compostela · 01·12·2026</div><div class="blackout"></div>
+
+<script src="cinematics.js"></script>
+<script>
+(() => {
+  'use strict';
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const barra = document.getElementById('barra'), pag = document.getElementById('pag');
+  const stepsOf = s => [...s.querySelectorAll('.step')];
+  function show(n, revealAll) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    const previous = slides[i].classList.contains('on') ? slides[i] : null;
+    window.rocheCinematics.leave(slides[i]);
+    slides[i].classList.remove('on');
+    i = n; const s = slides[i];
+    stepsOf(s).forEach(st => st.classList.toggle('on', !!revealAll));
+    s.classList.add('on');
+    window.rocheCinematics.enter(s, { previous, revealAll:!!revealAll });
+    document.querySelectorAll('.film video').forEach(v => { if (!s.contains(v)) { v.pause(); v.closest('.film').classList.remove('playing'); } });
+    const film = s.querySelector('.film video, video');
+    if (film && s.classList.contains('film')) { film.currentTime = 0; film.play().then(() => s.classList.add('playing')).catch(() => {}); }
+    barra.style.width = ((i + 1) / slides.length * 100) + '%';
+    pag.textContent = (i + 1) + ' / ' + slides.length;
+    document.body.classList.toggle('dark-chrome', s.classList.contains('claro'));
+    document.body.classList.toggle('film-on', s.classList.contains('film'));
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function next() {
+    if (window.rocheCinematics.next(slides[i])) return;
+    const hidden = stepsOf(slides[i]).find(st => !st.classList.contains('on'));
+    if (hidden) hidden.classList.add('on'); else if (i < slides.length - 1) show(i + 1);
+  }
+  function prev() {
+    if (window.rocheCinematics.prev(slides[i])) return;
+    const shown = stepsOf(slides[i]).filter(st => st.classList.contains('on'));
+    if (shown.length) shown.at(-1).classList.remove('on'); else if (i > 0) show(i - 1, true);
+  }
+  // Chapter navigator (G)
+  const dlg = document.createElement('dialog'); dlg.className = 'nav';
+  dlg.innerHTML = '<h2>Ir a…</h2><div class="links"></div><p>→ / Espacio / AvPág: siguiente · ← / RePág: anterior · G: capítulos · F: pantalla completa · B: negro · M: movimiento · Inicio / Fin</p>';
+  slides.forEach((s, n) => { if (!s.dataset.chapter) return;
+    const b = document.createElement('button'); b.textContent = String(n + 1).padStart(2, '0') + '  ·  ' + s.dataset.chapter;
+    b.onclick = () => { dlg.close(); show(n); }; dlg.querySelector('.links').append(b); });
+  document.body.append(dlg);
+  document.addEventListener('keydown', e => {
+    if (dlg.open) return;
+    const k = e.key;
+    if (['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(k)) { e.preventDefault(); prev(); }
+    else if (k === 'Home') show(0); else if (k === 'End') show(slides.length - 1);
+    else if (k === 'g' || k === 'G') dlg.showModal();
+    else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (k === 'b' || k === 'B' || k === '.') document.body.classList.toggle('is-blackout');
+    else if (k === 'm' || k === 'M') { document.documentElement.classList.toggle('motion-off'); window.rocheCinematics.motionChanged(); }
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('.copy,dialog,a')) return;
+    if (document.body.classList.contains('is-blackout')) { document.body.classList.remove('is-blackout'); return; }
+    const film = slides[i].classList.contains('film') && slides[i].querySelector('video');
+    if (film && e.clientX >= innerWidth * .2) { if (film.paused) { film.play(); slides[i].classList.add('playing'); } else { film.pause(); slides[i].classList.remove('playing'); } return; }
+    e.clientX < innerWidth * .2 ? prev() : next();
+  });
+  document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async e => {
+    e.stopPropagation();
+    const text = btn.parentElement.textContent.replace(btn.textContent, '').trim();
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+    btn.textContent = 'COPIADO'; btn.classList.add('ok'); setTimeout(() => { btn.textContent = 'COPIAR'; btn.classList.remove('ok'); }, 1600);
+  }));
+  const start = parseInt(location.hash.slice(1), 10);
+  slides[0].classList.add('on'); show(Number.isFinite(start) ? start - 1 : 0);
+})();
+</script>
+</body>
+</html>
