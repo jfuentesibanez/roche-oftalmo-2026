@@ -100,8 +100,8 @@ html.motion-off .slide,html.motion-off .slide::before,html.motion-off .slide::af
 }
 /* The research journey uses a clinical dossier rather than a computing network. */
 .workflow-recap { --acento:#ddc8a9; --papel-suave:#c3beb7; background:#151718; }
-.workflow-recap::before { content:''; position:absolute; inset:0; z-index:0; background:linear-gradient(90deg,#151718 0%,#151718eb 36%,#15171820 75%),url('img/clinical-research.jpg') center/cover no-repeat; }
-.workflow-recap::before { opacity:.22; background-image:linear-gradient(90deg,#151718 0%,#151718c9 45%,#15171820),url('img/clinical-research.jpg'); }
+.workflow-recap::before { content:''; position:absolute; inset:0; z-index:0; background:linear-gradient(90deg,#151718 0%,#151718eb 36%,#15171820 75%),url('img/clinical-desk-tour.jpg') center/cover no-repeat; }
+.workflow-recap::before { opacity:.22; background-image:linear-gradient(90deg,#151718 0%,#151718c9 45%,#15171820),url('img/clinical-desk-tour.jpg'); }
 .workflow-wires { opacity:.4; }
 .workflow-wires path { stroke:#ddc8a95c; }
 .workflow-wires .travel { stroke:#ddc8a9; }
