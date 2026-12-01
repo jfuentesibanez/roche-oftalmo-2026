@@ -169,6 +169,14 @@ html.motion-off .crt-accent::before,html.motion-off .crt-accent::after { display
 body.film-on .pie,body.film-on #pag { display:none; }
 .dl { display:inline-block; margin-top:2.2vh; font-family:var(--mono); font-size:clamp(12px,1vw,15px); letter-spacing:.06em; color:var(--acento); border:1px solid var(--acento); border-radius:4px; padding:.5em .9em; text-decoration:none; }
 .dl:hover { background:var(--acento); color:#0f1215; }
+/* METR chart as a tower you fly up (tower.js) */
+.slide.tower { padding:0; background:#0f1215; }
+.tw-canvas { position:absolute; inset:0; width:100%; height:100%; }
+.tw-cap { position:absolute; left:6vw; top:11vh; width:46vw; color:var(--papel); font-size:clamp(24px,3.3vw,50px); font-weight:500; line-height:1.2; letter-spacing:-.025em; z-index:2; }
+.tw-cap small { display:block; font-size:.42em; letter-spacing:.16em; text-transform:uppercase; color:var(--papel-suave); margin-bottom:1vh; font-weight:600; }
+.tw-cap b { color:var(--acento); font-weight:600; } .tw-cap b.r { color:var(--coral); }
+.tower .step.tw { display:none; }
+.tower .src { position:absolute; left:6vw; bottom:6vh; margin:0; font-family:var(--mono); font-size:clamp(11px,.9vw,13px); letter-spacing:.06em; text-transform:uppercase; color:#8794A1; max-width:60vw; z-index:2; }
 /* Chrome */
 #barra { position:fixed; left:0; bottom:0; height:3px; background:var(--acento); width:0; transition:width .3s ease; z-index:9; }
 #pag { position:fixed; right:2vw; bottom:2vh; font-family:var(--mono); font-size:12px; color:var(--papel-suave); opacity:.7; z-index:9; }
@@ -510,6 +518,19 @@ dialog.nav p { margin-top:18px; font:13px var(--mono); color:#9aa; line-height:1
   <div class="statement step" style="margin-top:4vh"><strong>Lo que hagamos con ella es cosa nuestra.</strong></div>
 </div></section>
 
+<section class="slide tower steps" data-chapter="La gráfica de verdad" data-title="La gráfica de verdad">
+  <canvas class="tw-canvas" aria-label="Gráfica: duración de las tareas que una IA termina sola, de cinco minutos en 2023 a cuarenta horas en noviembre de 2026, con una tendencia que llega a 200 horas en julio de 2027"></canvas>
+  <div class="tw-cap"><small>¿Cuánto dura una tarea que la IA termina sola?</small>2023: cinco minutos. 2025: <b>casi cinco horas.</b></div>
+  <div class="step tw" data-cap="&lt;small&gt;Un año después&lt;/small&gt;Noviembre de 2026: &lt;b&gt;cuarenta horas.&lt;/b&gt;"></div>
+  <div class="step tw" data-cap="&lt;small&gt;Si la tendencia sigue&lt;/small&gt;Julio de 2027: &lt;b class=&quot;r&quot;&gt;doscientas horas.&lt;/b&gt; Cinco semanas de trabajo."></div>
+  <div class="step tw" data-cap="Las predicciones exactas no sirven.&lt;br&gt;&lt;b&gt;La dirección, sí.&lt;/b&gt;"></div>
+  <div class="src">Fuente: METR, noviembre de 2026 · tareas que la IA completa la mitad de las veces · discontinua: tendencia, no medida</div>
+</section>
+
+<section class="slide impact"><div class="inner">
+  <div class="statement">El barco va a zarpar, con o sin nosotros.<br><strong>Mejor estar <span class="crt-accent" data-text="a bordo." aria-hidden="true">a bordo.</span></strong></div>
+</div></section>
+
 <section class="slide tis"><div class="inner">
   <div>
     <img class="masthead" src="img/sentinel-title.png" alt="The Independent Sentinel">
@@ -598,5 +619,6 @@ dialog.nav p { margin-top:18px; font:13px var(--mono); color:#9aa; line-height:1
   slides[0].classList.add('on'); show(Number.isFinite(start) ? start - 1 : 0);
 })();
 </script>
+<script src="tower.js"></script>
 </body>
 </html>
